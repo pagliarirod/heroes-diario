@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heroes Diário de Bordo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080E1C;
+  --surface: #0F1828;
+  --surface2: #162035;
+  --border: #1E2E4A;
+  --border2: #2A3F63;
+  --accent: #C9A84C;
+  --accent-dim: rgba(201,168,76,0.12);
+  --text: #EEF2F8;
+  --muted: #7A90B0;
+  --muted2: #445570;
+  --green: #2ECC71;
+  --green-dim: rgba(46,204,113,0.12);
+  --red: #E74C3C;
+  --red-dim: rgba(231,76,60,0.12);
+  --blue: #3498DB;
+  --blue-dim: rgba(52,152,219,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); background-image: radial-gradient(ellipse at top, #0F1E3A 0%, #080E1C 60%); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 0 0 80px; }
+
+.header { border-bottom: 1px solid var(--border); border-top: 2px solid var(--accent); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; background: rgba(8,14,28,0.97); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 100; }
+.logo-wrap { display: flex; align-items: center; gap: 10px; }
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 4px; color: #fff; line-height: 1; }
+.logo span { color: var(--accent); font-size: 9px; font-family: 'DM Mono', monospace; letter-spacing: 3px; display: block; margin-top: 2px; }
+
+.nav { display: flex; gap: 3px; }
+.nav-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; padding: 5px 10px; cursor: pointer; border-radius: 3px; transition: all 0.2s; text-transform: uppercase; white-space: nowrap; }
+.nav-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.nav-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+.main { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* SECTION LABEL */
+.sec { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.sec::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ALVO BANNER */
+.alvo-banner { background: var(--surface); border: 1px solid var(--accent); border-radius: 6px; padding: 14px 16px; margin-bottom: 16px; }
+.alvo-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.alvo-text { font-size: 13px; color: var(--text); line-height: 1.5; font-weight: 500; }
+
+/* FORM BLOCK */
+.block { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 12px; animation: fadeUp 0.3s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.block-title { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+
+/* INPUTS */
+.inp { width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 10px 12px; border-radius: 4px; transition: border 0.2s; }
+.inp:focus { outline: none; border-color: var(--accent); }
+.inp::placeholder { color: var(--muted2); font-size: 13px; }
+select.inp { cursor: pointer; }
+.inp-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 1px; margin-bottom: 5px; display: block; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+/* SCORE BUTTONS */
+.score-row { display: flex; gap: 5px; }
+.score-btn { flex: 1; height: 36px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 13px; cursor: pointer; border-radius: 3px; transition: all 0.15s; }
+.score-btn:hover { border-color: var(--border2); color: var(--text); }
+.score-btn.sel { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+/* EMOCIONAL BUTTONS */
+.emocional-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.em-btn { padding: 8px 4px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; cursor: pointer; border-radius: 3px; transition: all 0.15s; text-align: center; letter-spacing: 0.5px; }
+.em-btn:hover { border-color: var(--border2); }
+.em-btn.sel-confiante { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.em-btn.sel-normal { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+.em-btn.sel-frustrado { background: rgba(255,165,0,0.12); border-color: #FFA500; color: #FFA500; }
+.em-btn.sel-tiltado { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+/* CHECKBOX */
+.check-item { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; cursor: pointer; transition: all 0.15s; user-select: none; }
+.check-item:hover { border-color: var(--border2); }
+.check-item.checked { border-color: var(--green); background: var(--green-dim); }
+.check-box { width: 16px; height: 16px; border: 1px solid var(--border2); border-radius: 2px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.check-item.checked .check-box { background: var(--green); border-color: var(--green); }
+.check-mark { width: 8px; height: 5px; border-left: 2px solid #000; border-bottom: 2px solid #000; transform: rotate(-45deg) translateY(-1px); display: none; }
+.check-item.checked .check-mark { display: block; }
+.check-text { font-size: 13px; color: var(--muted); }
+.check-item.checked .check-text { color: var(--text); }
+
+/* SUBMIT */
+.submit-btn { width: 100%; padding: 15px; background: var(--accent); color: #0a0a0a; border: none; border-radius: 4px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 3px; cursor: pointer; margin-top: 10px; transition: all 0.2s; }
+.submit-btn:hover { background: #D4B05A; transform: translateY(-1px); }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.submit-btn.secondary { background: none; border: 1px solid var(--accent); color: var(--accent); font-size: 14px; letter-spacing: 2px; padding: 12px; }
+.submit-btn.secondary:hover { background: var(--accent-dim); transform: none; }
+
+.sending { text-align: center; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 10px; display: none; }
+
+/* SUCCESS */
+.success-card { background: var(--accent-dim); border: 1px solid var(--accent); border-radius: 6px; padding: 24px; text-align: center; margin-bottom: 16px; }
+.success-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--accent); margin-bottom: 6px; }
+.success-sub { font-size: 13px; color: var(--muted); }
+
+/* BREAK LIST */
+.break-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.break-hora { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); min-width: 44px; }
+.break-scores { display: flex; gap: 8px; flex-wrap: wrap; }
+.break-score { font-family: 'DM Mono', monospace; font-size: 10px; padding: 3px 8px; border-radius: 2px; border: 1px solid var(--border); color: var(--muted); }
+.break-em { font-family: 'DM Mono', monospace; font-size: 10px; padding: 3px 8px; border-radius: 2px; }
+.break-em.confiante { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); }
+.break-em.normal { background: var(--blue-dim); color: var(--blue); border: 1px solid var(--blue); }
+.break-em.frustrado { background: rgba(255,165,0,0.12); color: #FFA500; border: 1px solid #FFA500; }
+.break-em.tiltado { background: var(--red-dim); color: var(--red); border: 1px solid var(--red); }
+.break-obs { font-size: 12px; color: var(--muted); flex: 1; }
+
+/* TORNEIO LIST */
+.torneio-card { background: var(--surface); border-left: 3px solid var(--border2); border-radius: 0 6px 6px 0; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+.torneio-card.pos { border-left-color: var(--green); }
+.torneio-card.neg { border-left-color: var(--red); }
+.torneio-info { flex: 1; }
+.torneio-site { font-size: 13px; font-weight: 500; }
+.torneio-meta { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.torneio-result { text-align: right; }
+.torneio-profit { font-family: 'Bebas Neue', sans-serif; font-size: 20px; }
+.torneio-profit.pos { color: var(--green); }
+.torneio-profit.neg { color: var(--red); }
+
+/* STATS */
+.stats2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stats3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+.stat-n { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; color: var(--accent); display: block; }
+.stat-n.pos { color: var(--green); }
+.stat-n.neg { color: var(--red); }
+.stat-l { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; display: block; }
+
+/* HISTORY */
+.hist-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; overflow: hidden; cursor: pointer; transition: border 0.2s; }
+.hist-card:hover { border-color: var(--border2); }
+.hist-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+.hist-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+.hist-profit { font-family: 'Bebas Neue', sans-serif; font-size: 22px; }
+.hist-profit.pos { color: var(--green); }
+.hist-profit.neg { color: var(--red); }
+.hist-body { display: none; padding: 12px 16px; border-top: 1px solid var(--border); }
+.hist-body.open { display: block; }
+
+.empty { text-align: center; padding: 48px 20px; color: var(--muted2); font-size: 13px; font-family: 'DM Mono', monospace; }
+.empty .big { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--border2); letter-spacing: 4px; display: block; margin-bottom: 8px; }
+
+/* SESSION STATUS BAR */
+.status-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+.status-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.status-val { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-wrap">
+    <img id="logo-img" style="height:30px;width:auto;" alt="Heroes">
+    <div class="logo">Heroes<span>Diário de Bordo</span></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showView('pre', event)">Pré</button>
+    <button class="nav-btn" onclick="showView('sessao', event)" id="nav-sessao" style="display:none;">Sessão</button>
+    <button class="nav-btn" onclick="showView('pos', event)" id="nav-pos" style="display:none;">Pós</button>
+    <button class="nav-btn" onclick="showView('historico', event)">Histórico</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PRÉ SESSÃO -->
+  <div class="view active" id="view-pre">
+    <div id="pre-form">
+      <div class="sec">Pré-Sessão</div>
+
+      <div class="block">
+        <div class="block-title">Alvo Técnico & Regra de Ouro</div>
+        <div style="margin-bottom:10px;">
+          <span class="inp-label">Alvo técnico da sessão</span>
+          <input type="text" class="inp" id="alvo" placeholder="Ex: Pausar 5s antes de dar call no river...">
+        </div>
+        <div>
+          <span class="inp-label">Regra de ouro</span>
+          <input type="text" class="inp" id="regra" placeholder="Ex: Breaks — levantar, água, 2min respiração...">
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Estado Inicial</div>
+        <div style="margin-bottom:12px;">
+          <span class="inp-label">Foco e energia (1-5)</span>
+          <div class="score-row" id="score-foco-pre"></div>
+        </div>
+        <div>
+          <span class="inp-label">Estado emocional</span>
+          <div class="emocional-row" id="em-pre">
+            <button class="em-btn" onclick="selectEm('em-pre', 'confiante', this)">Confiante</button>
+            <button class="em-btn" onclick="selectEm('em-pre', 'normal', this)">Normal</button>
+            <button class="em-btn" onclick="selectEm('em-pre', 'frustrado', this)">Frustrado</button>
+            <button class="em-btn" onclick="selectEm('em-pre', 'tiltado', this)">Tiltado</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Rotina</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><div class="check-mark"></div></div><span class="check-text">Meditação</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><div class="check-mark"></div></div><span class="check-text">Exercício</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><div class="check-mark"></div></div><span class="check-text">Sono adequado</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"><div class="check-mark"></div></div><span class="check-text">Boa alimentação</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Intenção</div>
+        <textarea class="inp" id="intencao" placeholder="O que você quer alcançar hoje?" style="min-height:80px;resize:vertical;"></textarea>
+      </div>
+
+      <button class="submit-btn" onclick="startSession()">Iniciar Sessão →</button>
+    </div>
+
+    <div id="pre-done" style="display:none;">
+      <div class="success-card">
+        <div class="success-title">Sessão Iniciada</div>
+        <div class="success-sub" id="pre-done-time"></div>
+      </div>
+      <button class="submit-btn secondary" onclick="showView('sessao', null); document.getElementById('nav-sessao').click();">Ir para Sessão →</button>
+    </div>
+  </div>
+
+  <!-- SESSÃO -->
+  <div class="view" id="view-sessao">
+
+    <!-- ALVO BANNER -->
+    <div class="alvo-banner" id="alvo-banner" style="display:none;">
+      <div class="alvo-label">Alvo Técnico</div>
+      <div class="alvo-text" id="alvo-display"></div>
+      <div class="alvo-label" style="margin-top:10px;">Regra de Ouro</div>
+      <div class="alvo-text" id="regra-display"></div>
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-bar">
+      <div><div class="status-label">Torneios</div><div class="status-val" id="status-torneios">0</div></div>
+      <div><div class="status-label">Investido</div><div class="status-val" id="status-investido">$0</div></div>
+      <div><div class="status-label">Prêmios</div><div class="status-val" id="status-premios">$0</div></div>
+      <div><div class="status-label">Lucro</div><div class="status-val" id="status-lucro">$0</div></div>
+    </div>
+
+    <!-- BREAK CHECK-IN -->
+    <div class="sec">Break Check-in</div>
+    <div class="block" id="break-form">
+      <div class="row2" style="margin-bottom:10px;">
+        <div>
+          <span class="inp-label">Hora</span>
+          <input type="time" class="inp" id="break-hora">
+        </div>
+        <div>
+          <span class="inp-label">Fez rotina de break?</span>
+          <div class="check-item" id="break-rotina-check" onclick="toggleCheck(this)" style="height:41px;margin-top:0;">
+            <div class="check-box"><div class="check-mark"></div></div>
+            <span class="check-text">Sim</span>
+          </div>
+        </div>
+      </div>
+      <div class="row3" style="margin-bottom:10px;">
+        <div>
+          <span class="inp-label">Qualidade decisão (1-5)</span>
+          <div class="score-row" id="score-qdec"></div>
+        </div>
+        <div>
+          <span class="inp-label">Nível energia (1-5)</span>
+          <div class="score-row" id="score-energia"></div>
+        </div>
+        <div>
+          <span class="inp-label">Respeito grade (1-5)</span>
+          <div class="score-row" id="score-grade"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <span class="inp-label">Estado emocional</span>
+        <div class="emocional-row" id="em-break">
+          <button class="em-btn" onclick="selectEm('em-break', 'confiante', this)">Confiante</button>
+          <button class="em-btn" onclick="selectEm('em-break', 'normal', this)">Normal</button>
+          <button class="em-btn" onclick="selectEm('em-break', 'frustrado', this)">Frustrado</button>
+          <button class="em-btn" onclick="selectEm('em-break', 'tiltado', this)">Tiltado</button>
+        </div>
+      </div>
+      <div>
+        <span class="inp-label">Observação (opcional)</span>
+        <input type="text" class="inp" id="break-obs" placeholder="Como está o jogo...">
+      </div>
+      <button class="submit-btn" style="margin-top:10px;" onclick="addBreak()">Registrar Break →</button>
+    </div>
+
+    <!-- BREAKS LIST -->
+    <div id="breaks-list"></div>
+
+    <!-- TORNEIO -->
+    <div class="sec" style="margin-top:8px;">Registrar Torneio</div>
+    <div class="block">
+      <div class="row2" style="margin-bottom:10px;">
+        <div>
+          <span class="inp-label">Site</span>
+          <select class="inp" id="t-site">
+            <option value="">Selecione...</option>
+            <option>GGPoker</option>
+            <option>PokerStars</option>
+            <option>PokerStars ES</option>
+            <option>WPT Global</option>
+            <option>PartyPoker</option>
+            <option>Ya Poker</option>
+            <option>iPoker</option>
+            <option>WPN</option>
+            <option>Champion</option>
+            <option>Slot Poker</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div>
+          <span class="inp-label">Buy-in ($)</span>
+          <input type="number" class="inp" id="t-buyin" placeholder="0.00" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="row2" style="margin-bottom:10px;">
+        <div>
+          <span class="inp-label">Prêmio recebido ($)</span>
+          <input type="number" class="inp" id="t-premio" placeholder="0.00" step="0.01" min="0">
+        </div>
+        <div>
+          <span class="inp-label">Resultado</span>
+          <select class="inp" id="t-resultado">
+            <option value="bust">Bust</option>
+            <option value="itm">ITM</option>
+            <option value="ft">Final Table</option>
+          </select>
+        </div>
+      </div>
+      <button class="submit-btn secondary" onclick="addTorneio()">+ Adicionar Torneio</button>
+    </div>
+
+    <!-- TORNEIOS LIST -->
+    <div id="torneios-list"></div>
+
+    <button class="submit-btn" style="margin-top:16px;" onclick="goToPos()">Encerrar Sessão →</button>
+  </div>
+
+  <!-- PÓS SESSÃO -->
+  <div class="view" id="view-pos">
+    <div id="pos-form">
+      <div class="sec">Pós-Sessão</div>
+
+      <!-- RESUMO FINANCEIRO AUTO -->
+      <div class="stats2" id="pos-stats"></div>
+
+      <div class="block">
+        <div class="block-title">Avaliação da Sessão</div>
+        <div style="margin-bottom:12px;">
+          <span class="inp-label">Qualidade geral das decisões (1-5)</span>
+          <div class="score-row" id="score-qdec-pos"></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <span class="inp-label">Respeito ao alvo técnico (1-5)</span>
+          <div class="score-row" id="score-alvo-pos"></div>
+        </div>
+        <div>
+          <span class="inp-label">Estado emocional final</span>
+          <div class="emocional-row" id="em-pos">
+            <button class="em-btn" onclick="selectEm('em-pos', 'confiante', this)">Confiante</button>
+            <button class="em-btn" onclick="selectEm('em-pos', 'normal', this)">Normal</button>
+            <button class="em-btn" onclick="selectEm('em-pos', 'frustrado', this)">Frustrado</button>
+            <button class="em-btn" onclick="selectEm('em-pos', 'tiltado', this)">Tiltado</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Aprendizado & Leaks</div>
+        <div style="margin-bottom:10px;">
+          <span class="inp-label">Principal aprendizado da sessão</span>
+          <textarea class="inp" id="aprendizado" placeholder="O que você aprendeu hoje?" style="min-height:80px;resize:vertical;"></textarea>
+        </div>
+        <div>
+          <span class="inp-label">Leak principal identificado</span>
+          <textarea class="inp" id="leak" placeholder="Qual erro se repetiu? O que vai corrigir?" style="min-height:80px;resize:vertical;"></textarea>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Progresso de Banca</div>
+        <div class="row2">
+          <div>
+            <span class="inp-label">Banca antes ($)</span>
+            <input type="number" class="inp" id="banca-antes" placeholder="0.00" step="0.01">
+          </div>
+          <div>
+            <span class="inp-label">Banca depois ($)</span>
+            <input type="number" class="inp" id="banca-depois" placeholder="0.00" step="0.01">
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="btn-pos" onclick="submitPos()">Fechar Sessão ✓</button>
+      <div class="sending" id="sending-pos">Salvando sessão...</div>
+    </div>
+
+    <div id="pos-done" style="display:none;">
+      <div class="success-card">
+        <div class="success-title">Sessão Fechada</div>
+        <div class="success-sub">Log completo registrado.</div>
+      </div>
+      <button class="submit-btn secondary" onclick="newSession()">Nova Sessão</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="view" id="view-historico">
+    <div class="sec">Performance Acumulada</div>
+    <div class="stats3" id="hist-stats"></div>
+    <div class="sec">Sessões</div>
+    <div id="hist-list"></div>
+  </div>
+
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx3LbCny5wQ_J6M5-J1EMmhwj5hd83EdWhr6Qv_X5XERxQyKN0AzZ5fxXH8CTuyO58Y/exec';
+const SHEET_ID = '1rEj_Wb0m-G3-w-8wvW5P3YJeIiP_bkOt374qH-ytWoI';
+const SHEET_NAME = 'Página1';
+
+const LOGO_B64 = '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';
+
+let session = { pre: null, breaks: [], torneios: [], pos: null };
+let emStates = {};
+let scores = {};
+
+function init() {
+  document.getElementById('logo-img').src = 'data:image/png;base64,' + LOGO_B64;
+
+  buildScore5('score-foco-pre', 'foco-pre');
+  buildScore5('score-qdec', 'qdec');
+  buildScore5('score-energia', 'energia');
+  buildScore5('score-grade', 'grade');
+  buildScore5('score-qdec-pos', 'qdec-pos');
+  buildScore5('score-alvo-pos', 'alvo-pos');
+
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('break-hora').value = `${hh}:${mm}`;
+
+  loadSession();
+  renderHistorico();
+}
+
+function buildScore5(containerId, key) {
+  const row = document.getElementById(containerId);
+  if (!row) return;
+  row.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'score-btn';
+    btn.textContent = i;
+    btn.onclick = () => selectScore(key, i, btn, containerId);
+    row.appendChild(btn);
+  }
+}
+
+function selectScore(key, val, btn, containerId) {
+  document.querySelectorAll(`#${containerId} .score-btn`).forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  scores[key] = val;
+}
+
+function selectEm(groupId, val, btn) {
+  document.querySelectorAll(`#${groupId} .em-btn`).forEach(b => {
+    b.className = 'em-btn';
+  });
+  btn.className = `em-btn sel-${val}`;
+  emStates[groupId] = val;
+}
+
+function toggleCheck(el) { el.classList.toggle('checked'); }
+
+function startSession() {
+  const alvo = document.getElementById('alvo').value.trim();
+  const regra = document.getElementById('regra').value.trim();
+  const intencao = document.getElementById('intencao').value.trim();
+  const rotinas = [];
+  document.querySelectorAll('#view-pre .check-item.checked .check-text').forEach(el => rotinas.push(el.textContent));
+
+  const now = new Date();
+  session.pre = {
+    data: now.toLocaleDateString('pt-BR'),
+    hora: now.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'}),
+    alvo, regra, intencao,
+    foco: scores['foco-pre'] || '',
+    emocional: emStates['em-pre'] || '',
+    rotinas: rotinas.join(', ')
+  };
+
+  saveSession();
+
+  document.getElementById('pre-done-time').textContent = session.pre.data + ' — ' + session.pre.hora;
+  document.getElementById('pre-form').style.display = 'none';
+  document.getElementById('pre-done').style.display = 'block';
+
+  document.getElementById('nav-sessao').style.display = '';
+  document.getElementById('nav-pos').style.display = '';
+
+  if (alvo) {
+    document.getElementById('alvo-banner').style.display = 'block';
+    document.getElementById('alvo-display').textContent = alvo;
+    document.getElementById('regra-display').textContent = regra || '—';
+  }
+}
+
+function addBreak() {
+  const hora = document.getElementById('break-hora').value;
+  const rotina = document.getElementById('break-rotina-check').classList.contains('checked');
+  const obs = document.getElementById('break-obs').value.trim();
+
+  const b = {
+    hora,
+    qdec: scores['qdec'] || '',
+    energia: scores['energia'] || '',
+    grade: scores['grade'] || '',
+    emocional: emStates['em-break'] || '',
+    rotina: rotina ? 'Sim' : 'Não',
+    obs
+  };
+
+  session.breaks.push(b);
+  saveSession();
+  renderBreaks();
+
+  document.getElementById('break-obs').value = '';
+  document.getElementById('break-rotina-check').classList.remove('checked');
+  scores['qdec'] = ''; scores['energia'] = ''; scores['grade'] = '';
+  buildScore5('score-qdec', 'qdec');
+  buildScore5('score-energia', 'energia');
+  buildScore5('score-grade', 'grade');
+  emStates['em-break'] = '';
+  document.querySelectorAll('#em-break .em-btn').forEach(b => b.className = 'em-btn');
+
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('break-hora').value = `${hh}:${mm}`;
+}
+
+function renderBreaks() {
+  const list = document.getElementById('breaks-list');
+  if (session.breaks.length === 0) { list.innerHTML = ''; return; }
+  list.innerHTML = session.breaks.map(b => `
+    <div class="break-card">
+      <div class="break-hora">${b.hora || '—'}</div>
+      <div style="flex:1;">
+        <div class="break-scores">
+          ${b.qdec ? `<span class="break-score">Dec ${b.qdec}/5</span>` : ''}
+          ${b.energia ? `<span class="break-score">Eng ${b.energia}/5</span>` : ''}
+          ${b.grade ? `<span class="break-score">Grade ${b.grade}/5</span>` : ''}
+          ${b.emocional ? `<span class="break-em ${b.emocional}">${b.emocional}</span>` : ''}
+          <span class="break-score">${b.rotina === 'Sim' ? '✓ break' : '✗ break'}</span>
+        </div>
+        ${b.obs ? `<div class="break-obs" style="margin-top:4px;">${b.obs}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function addTorneio() {
+  const site = document.getElementById('t-site').value;
+  const buyin = parseFloat(document.getElementById('t-buyin').value) || 0;
+  const premio = parseFloat(document.getElementById('t-premio').value) || 0;
+  const resultado = document.getElementById('t-resultado').value;
+
+  if (!site) return alert('Selecione o site.');
+  if (!buyin) return alert('Informe o buy-in.');
+
+  const t = { site, buyin, premio, resultado, lucro: premio - buyin };
+  session.torneios.push(t);
+  saveSession();
+  renderTorneios();
+  updateStatusBar();
+
+  document.getElementById('t-site').value = '';
+  document.getElementById('t-buyin').value = '';
+  document.getElementById('t-premio').value = '';
+  document.getElementById('t-resultado').value = 'bust';
+}
+
+function renderTorneios() {
+  const list = document.getElementById('torneios-list');
+  if (session.torneios.length === 0) { list.innerHTML = ''; return; }
+  list.innerHTML = session.torneios.map(t => {
+    const isPos = t.lucro >= 0;
+    return `
+    <div class="torneio-card ${isPos ? 'pos' : 'neg'}">
+      <div class="torneio-info">
+        <div class="torneio-site">${t.site}</div>
+        <div class="torneio-meta">BI: $${t.buyin.toFixed(2)} • ${t.resultado.toUpperCase()}</div>
+      </div>
+      <div class="torneio-result">
+        <div class="torneio-profit ${isPos ? 'pos' : 'neg'}">${isPos?'+':'-'}$${Math.abs(t.lucro).toFixed(2)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStatusBar() {
+  const inv = session.torneios.reduce((s,t) => s+t.buyin, 0);
+  const pre = session.torneios.reduce((s,t) => s+t.premio, 0);
+  const luc = pre - inv;
+  document.getElementById('status-torneios').textContent = session.torneios.length;
+  document.getElementById('status-investido').textContent = '$' + inv.toFixed(2);
+  document.getElementById('status-premios').textContent = '$' + pre.toFixed(2);
+  const el = document.getElementById('status-lucro');
+  el.textContent = (luc >= 0 ? '+' : '') + '$' + luc.toFixed(2);
+  el.style.color = luc >= 0 ? 'var(--green)' : 'var(--red)';
+}
+
+function goToPos() {
+  const inv = session.torneios.reduce((s,t) => s+t.buyin, 0);
+  const pre = session.torneios.reduce((s,t) => s+t.premio, 0);
+  const luc = pre - inv;
+  const abi = session.torneios.length > 0 ? inv/session.torneios.length : 0;
+
+  document.getElementById('pos-stats').innerHTML = `
+    <div class="stat"><span class="stat-n ${luc>=0?'pos':'neg'}">${luc>=0?'+':'-'}$${Math.abs(luc).toFixed(2)}</span><span class="stat-l">Lucro da Sessão</span></div>
+    <div class="stat"><span class="stat-n">${session.torneios.length}</span><span class="stat-l">Torneios</span></div>
+    <div class="stat" style="grid-column:1/-1;"><span class="stat-n">$${abi.toFixed(2)}</span><span class="stat-l">ABI</span></div>
+  `;
+
+  showView('pos', null);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-pos').classList.add('active');
+}
+
+async function submitPos() {
+  const aprendizado = document.getElementById('aprendizado').value.trim();
+  const leak = document.getElementById('leak').value.trim();
+  const bancaAntes = parseFloat(document.getElementById('banca-antes').value) || '';
+  const bancaDepois = parseFloat(document.getElementById('banca-depois').value) || '';
+
+  const inv = session.torneios.reduce((s,t) => s+t.buyin, 0);
+  const pre = session.torneios.reduce((s,t) => s+t.premio, 0);
+  const luc = pre - inv;
+  const abi = session.torneios.length > 0 ? inv/session.torneios.length : 0;
+  const itm = session.torneios.filter(t => t.resultado !== 'bust').length;
+
+  const btn = document.getElementById('btn-pos');
+  const msg = document.getElementById('sending-pos');
+  btn.disabled = true;
+  msg.style.display = 'block';
+
+  const p = session.pre || {};
+  const rows = [];
+
+  // Row 1: session summary
+  rows.push([
+    'SESSAO', p.data || '', p.hora || '', p.alvo || '', p.regra || '',
+    p.foco || '', p.emocional || '', p.rotinas || '', p.intencao || '',
+    session.torneios.length, inv.toFixed(2), pre.toFixed(2), luc.toFixed(2), abi.toFixed(2), itm,
+    scores['qdec-pos'] || '', scores['alvo-pos'] || '', emStates['em-pos'] || '',
+    aprendizado, leak, bancaAntes, bancaDepois
+  ]);
+
+  // Break rows
+  session.breaks.forEach(b => {
+    rows.push(['BREAK', p.data || '', b.hora, '', '', '', '', '', '', '', '', '', '', '', '', b.qdec, b.energia, b.grade, b.emocional, b.rotina, b.obs]);
+  });
+
+  // Torneio rows
+  session.torneios.forEach(t => {
+    rows.push(['TORNEIO', p.data || '', '', t.site, '', '', '', '', '', 1, t.buyin, t.premio, t.lucro, '', '', t.resultado]);
+  });
+
+  for (const row of rows) {
+    await appendToSheet(row);
+  }
+
+  // Save to localStorage
+  const sessions = JSON.parse(localStorage.getItem('heroes_diario') || '[]');
+  sessions.unshift({
+    ...session,
+    pos: { aprendizado, leak, bancaAntes, bancaDepois, qdec: scores['qdec-pos'], alvo: scores['alvo-pos'], emocional: emStates['em-pos'] },
+    lucro: luc, investido: inv, premios: pre, abi, itm
+  });
+  localStorage.setItem('heroes_diario', JSON.stringify(sessions));
+
+  btn.disabled = false;
+  msg.style.display = 'none';
+  document.getElementById('pos-form').style.display = 'none';
+  document.getElementById('pos-done').style.display = 'block';
+}
+
+async function appendToSheet(rowData) {
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ row: rowData, sheetId: SHEET_ID, sheetName: SHEET_NAME })
+    });
+  } catch(e) { console.error(e); }
+}
+
+function newSession() {
+  session = { pre: null, breaks: [], torneios: [], pos: null };
+  scores = {}; emStates = {};
+  localStorage.removeItem('heroes_session_current');
+  location.reload();
+}
+
+function saveSession() {
+  localStorage.setItem('heroes_session_current', JSON.stringify(session));
+}
+
+function loadSession() {
+  const saved = localStorage.getItem('heroes_session_current');
+  if (!saved) return;
+  session = JSON.parse(saved);
+  if (session.pre) {
+    document.getElementById('nav-sessao').style.display = '';
+    document.getElementById('nav-pos').style.display = '';
+    document.getElementById('pre-form').style.display = 'none';
+    document.getElementById('pre-done').style.display = 'block';
+    document.getElementById('pre-done-time').textContent = session.pre.data + ' — ' + session.pre.hora;
+    if (session.pre.alvo) {
+      document.getElementById('alvo-banner').style.display = 'block';
+      document.getElementById('alvo-display').textContent = session.pre.alvo;
+      document.getElementById('regra-display').textContent = session.pre.regra || '—';
+    }
+    renderBreaks();
+    renderTorneios();
+    updateStatusBar();
+  }
+}
+
+function renderHistorico() {
+  const sessions = JSON.parse(localStorage.getItem('heroes_diario') || '[]');
+
+  const totalLucro = sessions.reduce((s,x) => s+(x.lucro||0), 0);
+  const totalTorneios = sessions.reduce((s,x) => s+(x.torneios?.length||0), 0);
+  const totalInv = sessions.reduce((s,x) => s+(x.investido||0), 0);
+  const roi = totalInv > 0 ? ((totalLucro/totalInv)*100).toFixed(1) : '0';
+
+  document.getElementById('hist-stats').innerHTML = `
+    <div class="stat"><span class="stat-n ${totalLucro>=0?'pos':'neg'}">${totalLucro>=0?'+':'-'}$${Math.abs(totalLucro).toFixed(0)}</span><span class="stat-l">Lucro Total</span></div>
+    <div class="stat"><span class="stat-n">${sessions.length}</span><span class="stat-l">Sessões</span></div>
+    <div class="stat"><span class="stat-n ${parseFloat(roi)>=0?'pos':'neg'}">${roi}%</span><span class="stat-l">ROI</span></div>
+  `;
+
+  const list = document.getElementById('hist-list');
+  if (sessions.length === 0) {
+    list.innerHTML = '<div class="empty"><span class="big">VAZIO</span>Nenhuma sessão registrada.</div>';
+    return;
+  }
+
+  list.innerHTML = sessions.map((s,i) => {
+    const luc = s.lucro || 0;
+    const data = s.pre?.data || '—';
+    return `
+    <div class="hist-card" onclick="toggleHist(${i})">
+      <div class="hist-header">
+        <div>
+          <div style="font-size:14px;font-weight:500;">${data}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px;">${s.torneios?.length||0} torneios • ABI $${(s.abi||0).toFixed(2)}</div>
+        </div>
+        <div class="hist-profit ${luc>=0?'pos':'neg'}">${luc>=0?'+':'-'}$${Math.abs(luc).toFixed(2)}</div>
+      </div>
+      <div class="hist-body" id="hb-${i}">
+        ${s.pos?.aprendizado ? `<div style="margin-bottom:8px;"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;">Aprendizado</div><div style="font-size:13px;">${s.pos.aprendizado}</div></div>` : ''}
+        ${s.pos?.leak ? `<div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;">Leak</div><div style="font-size:13px;">${s.pos.leak}</div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHist(i) {
+  document.getElementById('hb-' + i).classList.toggle('open');
+}
+
+function showView(name, e) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (e) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+  if (name === 'historico') renderHistorico();
+}
+
+init();
+</script>
+</body>
+</html>
